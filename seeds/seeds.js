@@ -80,10 +80,35 @@ const back = (h='#/seeds', l='My garden') => `<div class="reader-head noprint"><
 const NAMES = ['The Buried Seed','The Pruned Branch','The Garden Fence','The Cracked Seed','The Turned Soil','The Fallen Grain','The Mustard Seed'];
 const FEELS = ['Fear','Guilt','Anger','Hurt','Frustrated','Let down','Not enough'];
 
-function landing(paid){
+let PV=null;   // the free preview: names, feelings, and the message inside each seed
+async function preview(){
+  if(PV) return PV;
+  if(window.SEEDS_PREVIEW) return (PV=window.SEEDS_PREVIEW.seeds);
+  if(S.preview || !S.sb) return null;
+  try{ const { data } = await S.sb.rpc('seeds_preview'); PV = Array.isArray(data)&&data.length ? data : null; }catch(e){ PV=null; }
+  return PV;
+}
+const cedarLock = (why) => `<div class="card" style="text-align:center;border:1px dashed var(--gold)"><p style="margin:0 0 4px"><b>🔒 For Cedars</b></p><p class="note" style="margin:0 0 10px">${why}</p><div class="row" style="justify-content:center"><a class="btn small" href="#/partner">Become a Cedar</a><a class="btn small outline" href="#/seeds/get">Get The Seven Seeds</a></div></div>`;
+function freeSeed(pv, i){
+  const s=pv[i]; if(!s) return location.hash='#/seeds';
+  const d = draft['f'+i] ||= {word:''};
+  $app.innerHTML = header()+back('#/seeds','The Seven Seeds')+`<div class="hero"><p class="eyebrow" style="margin:0 0 4px">Seed ${esc(s.n)} · ${esc(s.feeling)}</p><h1 style="font-size:28px">${esc(s.name)}</h1></div>
+    ${s.scene?`<p class="tagline" style="font-size:18px;margin-bottom:12px">${esc(s.scene)}</p>`:''}
+    <div class="sx-steps"><span class="on">1. Name it</span><span>🔒 2. Hear it</span><span>🔒 3. Heed it</span></div>
+    <div class="card"><h2>1 · Name it</h2><p>What am I really feeling? Say the exact word.</p>
+      <div class="sx-wchips">${(s.words||[]).map(w=>`<button class="${d.word===w?'on':''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+      ${d.word?`<p style="margin-top:12px">You named it: <b>${esc(d.word)}</b>. That's the first step. Naming a feeling takes away some of its power.</p>`:''}
+      <p class="lab note" style="margin-top:14px">The message inside ${esc((s.feeling||'').toLowerCase())}:</p><p class="sx-msg">${esc(s.message)}</p></div>
+    ${cedarLock('Hear it and Heed it walk you through what this feeling is telling you, the thorn it grows if ignored, the fruit it grows if heard, a journal, and one simple act.')}
+    <div class="row" style="justify-content:space-between">${i>0?`<a class="btn quiet small" href="#/seeds/s/${i}">‹ Seed ${esc(pv[i-1].n)}</a>`:'<span></span>'}${i<pv.length-1?`<a class="btn quiet small" href="#/seeds/s/${i+2}">Seed ${esc(pv[i+1].n)} ›</a>`:''}</div>${footer()}`;
+  $app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ d.word=b.dataset.w; freeSeed(pv,i); });
+}
+function landing(paid, pv){
   $app.innerHTML = header()+`<div class="sx-hero"><h1>The Seven Seeds</h1><p>A field guide to the seven hard feelings. Every feeling is a seed with a message inside. Ignore it and it grows thorns. Hear it and it bears fruit.</p><p class="key">Name it. Hear it. Heed it.</p></div>
     ${paid?'<div class="card gilt"><h2>Thank you!</h2><p>Your purchase went through. We will email your unlock code within one day. Type it in below to open your garden.</p></div>':''}
-    <div class="sx-lock">${NAMES.map((n,i)=>`<span>${['I','II','III','IV','V','VI','VII'][i]}<small>${esc(FEELS[i])}</small></span>`).join('')}</div>
+    ${pv?`<div class="eyebrow">How are you feeling right now? (free)</div><div class="sx-feel">${pv.map((s,i)=>`<button data-fs="${i}">${esc(s.feeling)}<small>${esc(s.n)} · ${esc(s.name)}</small></button>`).join('')}</div>
+      <p class="note" style="text-align:center;margin:-4px 0 14px">Tap a feeling to name it and hear the message inside. Cedars get the full guide.</p>`
+    :`<div class="sx-lock">${NAMES.map((n,i)=>`<span>${['I','II','III','IV','V','VI','VII'][i]}<small>${esc(FEELS[i])}</small></span>`).join('')}</div>`}
     <div class="card"><h2>What's inside</h2><ul class="ticks">
       <li>Seven seeds, one for each hard feeling: fear, guilt, anger, hurt, frustration, disappointment, and feeling not enough</li>
       <li>The message inside each feeling, and a red-letter saying of Jesus to go with it</li>
@@ -99,6 +124,7 @@ function landing(paid){
     <div class="card"><h2>Have a code?</h2>${signedIn()?`<label for="sxCode" style="margin-top:0">Unlock code</label><div class="row" style="margin-top:6px"><input id="sxCode" placeholder="SEED-XXXX-XXXX" autocapitalize="characters" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn" id="sxGo">Unlock</button></div>`
       :`<p>Make a free account or sign in first, then type your code here.</p><div class="row"><a class="btn outline" href="#/account" onclick="authTab='up'">Make a Free Account</a><a class="btn quiet" href="#/account" onclick="authTab='in'">Sign In</a></div>`}</div>
     <p class="note" style="text-align:center">The Seven Seeds is a guide for growth. It is not counseling or medical care. If you are in crisis, call or text 988 (in the US).</p>${footer()}`;
+  $app.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>location.hash='#/seeds/s/'+(+b.dataset.fs+1));
   const go=document.getElementById('sxGo'); if(go) go.onclick=async()=>{
     const code=document.getElementById('sxCode').value.trim(); if(!code) return;
     if(S.preview) return toast('Preview mode: codes work on the live app.');
@@ -190,9 +216,13 @@ function journal(c){
   $app.innerHTML = header()+back()+hero('My Journal','Everything you have planted. It stays on this device.')+`<div class="card">${es.length?es.map(e=>`<div class="sx-entry"><p class="meta">${esc(e.date)} · Seed ${c.seeds[e.seed].n}, ${esc(c.seeds[e.seed].feeling)}${e.word?` · <b>${esc(e.word)}</b>`:''}</p>${e.story?`<p>${esc(e.story)}</p>`:''}${e.journal?`<p class="note">${esc(e.journal)}</p>`:''}</div>`).join(''):'<p class="empty">Nothing planted yet. Open a seed to begin.</p>'}</div>${footer()}`;
 }
 async function route(parts){
-  style(); renderNav('home');
+  style(); renderNav('tools');
   const paid = location.hash.includes('paid');
-  if(!hasSeeds()) return landing(paid);
+  if(!hasSeeds()){
+    const pv = await preview();
+    if(pv && parts[1]==='s') return freeSeed(pv, (+parts[2]||1)-1);
+    return landing(paid, parts[1]==='get' ? null : pv);
+  }
   const c = await content();
   if(!c){ $app.innerHTML=header()+'<div class="card"><p>The Seven Seeds did not load. Check your connection and try again.</p></div>'+footer(); return; }
   const p=parts[1]||'';

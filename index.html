@@ -121,6 +121,19 @@ a{color:var(--green-ink);font-weight:600;text-underline-offset:3px}
 .brand small{display:block;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .badge{font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 11px;border-radius:999px;border:1px solid var(--edge);color:var(--muted);white-space:nowrap;background:var(--paper)}
 .badge.admin{border-color:var(--gold);color:var(--gold-ink)}
+.badge.cedar{border-color:var(--green);color:var(--green-ink)}
+.acct{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text)}
+.acct-ic{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--edge);display:flex;align-items:center;justify-content:center;background:var(--paper)}
+.acct-ic svg{width:22px;height:22px}.acct.on .acct-ic{border-color:var(--green);color:var(--green)}
+.dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.dash a{display:flex;flex-direction:column;gap:4px;background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:12px;text-decoration:none;color:var(--text);min-height:112px}
+.dash .dl{font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+.dash .dv{font-family:var(--serif);font-size:28px;line-height:1.05;color:var(--green-ink)}
+.dash .dn{font-size:13.5px;color:var(--muted);line-height:1.3}
+.dash .dots{display:flex;gap:4px;margin-top:2px}.dash .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--green);display:block}.dash .dots i.on{background:var(--green)}.dash .dots i.half{background:linear-gradient(90deg,var(--green) 50%,transparent 50%)}
+.tool{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--text)}
+.tool .ti{width:58px;height:58px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.tool h2{font-size:22px;margin:0 0 2px}.tool .free{font-size:14px;margin:6px 0 0}.tool .ced{font-size:14px;margin:4px 0 0;color:var(--gold-ink)}
 .preview-bar{font-size:13px;font-weight:600;text-align:center;padding:8px;border:1px dashed var(--gold);border-radius:10px;color:var(--gold-ink);margin-bottom:14px;background:var(--paper)}
 
 /* type */
@@ -421,6 +434,7 @@ const ICONS = {
   library: I('<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M15.5 5.5l3.8-1 3 14.5-3.8 1z"/>'),
   fellowship: I('<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5"/><path d="M15.5 14.6c2.6.2 4.4 2 5 5.4"/>'),
   account: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  tools: I('<path d="M12 21V11"/><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2.5-5-6-5 0 3.5 2.5 5 6 5z"/><path d="M7 21h10"/>'),
   lock: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   search: I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')
 };
@@ -538,11 +552,12 @@ async function loadLibrary(){
 
 /* ============ NAV + HEADER + FOOTER ============ */
 function renderNav(active){
-  const items=[['home','Home','#/home'],['bible','Bible','#/bible'],['library','Library','#/library'],['fellowship','Fellowship','#/fellowship'],['account','Account','#/account']];
+  const items=[['home','Home','#/home'],['bible','Bible','#/bible'],['tools','Tools','#/tools'],['library','Library','#/library'],['fellowship','Fellowship','#/fellowship']];
   document.getElementById('nav').innerHTML = items.map(([k,l,h])=>`<a href="${h}" class="${k===active?'on':''}" ${k===active?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span></a>`).join('');
 }
 function header(){
-  const b = !signedIn() ? '' : admin() ? '<span class="badge admin">ADMIN</span>' : '<span class="badge">MEMBER</span>';
+  const lvl = !signedIn() ? 'Sign in' : admin() ? 'Admin' : covenant() ? 'Covenant' : partner() ? 'Cedar' : 'Seedling';
+  const b = `<a class="acct ${location.hash.startsWith('#/account')?'on':''}" href="#/account" aria-label="Account: ${lvl}"><span class="badge ${admin()?'admin':partner()?'cedar':''}">${lvl.toUpperCase()}</span><span class="acct-ic">${ICONS.account}</span></a>`;
   return `<div class="top"><a class="brand" href="#/home"><img src="${LOGO}" alt=""><span><b>Sprouted Grace</b><small>Ministry</small></span></a>${b}</div>
   ${S.preview?'<div class="preview-bar">Preview mode · not connected to Supabase yet</div>':''}`;
 }
@@ -619,10 +634,10 @@ async function viewHome(){
   const tr = bstate().pos.tr || 'kjv';
   $app.innerHTML = header()+`
   <div class="banner"><img src="hero.jpg" alt="A small green plant pushing up through cracked concrete."><div class="cap"><b>Rooted in His Words.<br>Growing in Grace.</b><span>Nothing can box in what God grows.</span></div></div>
-  <a class="card" id="walkCard" href="#/walk" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);border-top:3px solid var(--green)"><span><b style="font-family:var(--serif);font-size:21px;display:block">Daily Walk</b><span class="note">Read, pray, be still, and journal.</span></span></a>
+  <div id="dash"></div>
   <div class="card gilt votd" id="votd"><div class="ref">Verse of the Day</div><blockquote>…</blockquote></div>
   <div class="card" id="liveCard"><h2>Join us live</h2><p class="note">Loading…</p></div>
-  <a class="card gilt" href="#/seeds" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)">${SEED_ICON}<span><b style="font-family:var(--serif);font-size:21px;display:block">The Seven Seeds</b><span class="note">Every hard feeling is a seed with a message inside. Learn to hear it.</span></span></a>
+  <a class="card gilt" href="#/tools" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)"><span style="width:52px;height:52px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--lime));color:#fff;display:flex;align-items:center;justify-content:center" aria-hidden="true">${ICONS.tools}</span><span><b style="font-family:var(--serif);font-size:21px;display:block">Tools</b><span class="note">Daily Walk, The Seven Seeds, and Moon Garden Fast.</span></span></a>
   <a class="card" href="#/shop" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)"><span style="width:52px;height:52px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--gold),#E9C46A);display:flex;align-items:center;justify-content:center;font-size:26px" aria-hidden="true">🛍️</span><span><b style="font-family:var(--serif);font-size:21px;display:block">Shop</b><span class="note">${signedIn()&&!partner()?'The Seven Seeds, the Family Red Letter Bible, and becoming a Cedar.':'The Seven Seeds and the Family Red Letter Bible.'}</span></span></a>
   <div class="card"><h2>Welcome, friend</h2>
     <p>We are glad you are here. Sprouted Grace is a place to read God's Word, learn, and pray together. Jesus (Yahushua) is at the center of all we do.</p>
@@ -630,7 +645,7 @@ async function viewHome(){
     <p>Come as you are. Take what helps. Everyone is welcome.</p>
     <div class="row"><a class="btn" href="#/give">Give</a><button class="btn outline" id="prayBtn">Prayer Request</button></div></div>
   ${footer()}`;
-  loadWalk().then(()=>window.WALK.homeCard(document.getElementById('walkCard'))).catch(()=>{});
+  dashboard(document.getElementById('dash'));
   document.getElementById('prayBtn').onclick=()=>{
     if(!signedIn()){ toast('Make a free account to share a prayer request.'); authTab='up'; location.hash='#/account'; return; }
     location.hash='#/fellowship/new/prayer';
@@ -1575,10 +1590,54 @@ function bindPrefs(){
 }
 const SEED_ICON = `<span style="width:52px;height:52px;flex:none;border-radius:14px;background:#FFF8E1;border:1px solid #EBD9A2;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg viewBox="0 0 32 32" width="34" height="34"><path d="M16 27V14" stroke="#17733A" stroke-width="2.4" stroke-linecap="round"/><path d="M16 16C9 16 6 11 6 6c6 0 10 3 10 10z" fill="#239E46"/><path d="M16 13c0-6 4-9 10-9 0 6-4 9-10 9z" fill="#65D916"/><ellipse cx="16" cy="28" rx="10" ry="2.5" fill="#B08A5A"/></svg></span>`;
 const hasSeeds = () => admin() || partner() || (!S.preview && !!S.profile?.has_seeds) || (S.preview && !!S.demoSeeds);
+let moonLoading=null;
+function loadMoon(){ return moonLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='moon/moon.js?v=1'; sc.onload=ok; sc.onerror=()=>{ moonLoading=null; bad(new Error('Moon Garden did not load. Please try again.')); }; document.head.appendChild(sc); }); }
+function viewTools(){
+  renderNav('tools');
+  const lock = partner() ? '' : ' 🔒';
+  const tool = (href, icon, bg, name, line, free, ced) => `<a class="card tool" href="${href}"><span class="ti" style="background:${bg}" aria-hidden="true">${icon}</span><span style="flex:1"><h2>${name}</h2><span class="note">${line}</span>
+      <p class="free"><b>Free:</b> ${free}</p><p class="ced"><b>${partner()?'Cedar':'Cedar'+lock}:</b> ${ced}</p></span></a>`;
+  $app.innerHTML=header()+hero('Tools','Simple tools to help you grow, one day at a time.')+
+    tool('#/walk','☀️','linear-gradient(135deg,#E8F6EA,#D3EFCB)','Daily Walk','Read, pray, be still, and journal. About an hour a day with God.',
+      'all five daily steps, the timer, your streak, reminders, and this week\'s Weekly Garden.','more timer lengths, past days and past gardens, last week\'s follow-up, and "My one lines."')+
+    tool('#/seeds',SEED_ICON,'#FFF6DA','The Seven Seeds','Every hard feeling is a seed with a message inside.',
+      'pick how you feel, name it, and hear the message inside each seed.','the full Hear it and Heed it steps, your journal, your growing garden, the harvest, and the grab sheet.')+
+    tool('#/tools/moon','🌙','linear-gradient(135deg,#1B2A4A,#3D4F7A)','Moon Garden Fast','A 3-day water fast timed to your birth moon, ending in prayer and meditation.',
+      'the full fast, your growing garden, the birth moon dial, the water tracker, check-ins, and calendar reminders.','the 7-day prep week, The Seven Seeds during the fast, six birth moons ahead, and 2-hour water reminders.')+
+    (partner()?'':`<div class="card" style="text-align:center"><p style="margin:0 0 10px">Cedars open every tool for ${esc(CONFIG.PARTNER_PRICE)} a month, and help the ministry grow.</p><a class="btn" href="#/partner">Become a Cedar</a></div>`)+
+    `<p class="note" style="text-align:center">These tools are for growth and prayer. They are not medical or counseling advice.</p>`+footer();
+}
+async function dashboard(el){
+  if(!el) return;
+  if(!signedIn()){ el.innerHTML=`<div class="card" style="display:flex;gap:12px;align-items:center;border-top:3px solid var(--green)"><span style="font-size:30px" aria-hidden="true">🌱</span><span style="flex:1"><b style="font-family:var(--serif);font-size:20px;display:block">Track your walk with God</b><span class="note">Make a free account to keep your streak, your Daily Walk, and your Moon Garden.</span></span><a class="btn small" href="#/account" onclick="authTab='up'">Join free</a></div>`; return; }
+  el.innerHTML=`<div class="dash" aria-busy="true">${'<a><span class="dl">&nbsp;</span><span class="dn">Loading…</span></a>'.repeat(4)}</div>`;
+  const [w, m] = await Promise.all([ loadWalk().then(()=>window.WALK.stats()).catch(()=>null), loadMoon().then(()=>window.MOON.stats()).catch(()=>null) ]);
+  if(!document.body.contains(el)) return;
+  const tiles=[];
+  if(w){ tiles.push(`<a href="#/walk"><span class="dl">Daily Walk</span><span class="dv">${w.streak} ${w.streak===1?'day':'days'}</span><span class="dn">in a row · today ${w.today}/5</span><span class="dots" aria-label="Last 7 days">${w.week.map(x=>`<i class="${x.n>=5?'on':x.n>0?'half':''}" title="${x.day}"></i>`).join('')}</span></a>`); }
+  else tiles.push(`<a href="#/walk"><span class="dl">Daily Walk</span><span class="dv">Start</span><span class="dn">Read, pray, be still, journal.</span></a>`);
+  if(m && m.set){
+    let v, n;
+    if(m.k==='fast'){ v='Hour '+Math.floor(m.hour); n=`of 72 · ${m.oz} oz water today`; }
+    else if(m.k==='prep'){ v='Prep week'; n='No meat this week. Fast begins soon.'; }
+    else if(m.k==='bloom'){ v='In bloom'; n='Time to pray and meditate.'; }
+    else if(m.k==='wait'){ v=window.MOON._dur(m.meditate-72*36e5-Date.now()).replace(/ \d+m$/,''); n='until your fast begins'; }
+    else if(m.inNow){ v='Here now'; n=`Your birth moon (${esc(m.sign)}) is here.`; }
+    else if(m.next){ v=window.MOON._dur(m.next-Date.now()).replace(/ \d+m$/,''); n=`until your birth moon · <small>${esc(m.sign)}</small>`; }
+    else { v='—'; n='Plan your next fast.'; }
+    tiles.push(`<a href="#/tools/moon"><span class="dl">Birth moon</span><span class="dv">${v}</span><span class="dn">${n}</span></a>`);
+  } else tiles.push(`<a href="#/tools/moon"><span class="dl">Moon Garden</span><span class="dv">🌙</span><span class="dn">Set your birth moon to plan a fast.</span></a>`);
+  if(w && w.garden) tiles.push(`<a href="#/walk/garden" style="align-items:flex-start"><span class="dl">This week's garden</span><span style="display:flex;align-items:center;gap:6px">${window.WALK.flower(w.garden.scores,58)}<span class="dn">${w.garden.done?'Tended 🌻':'Checked in'}</span></span></a>`);
+  else tiles.push(`<a href="#/walk/garden"><span class="dl">Weekly Garden</span><span class="dv">🌻</span><span class="dn">Walk your garden. Best on Sundays.</span></a>`);
+  if(hasSeeds()){ const g=store('sg.seeds')||{}, mon=new Date().toISOString().slice(0,7), n=(g.days||[]).filter(d=>d.startsWith(mon)).length;
+    tiles.push(`<a href="#/seeds"><span class="dl">Seven Seeds</span><span class="dv">${n}</span><span class="dn">${n===1?'check-in':'check-ins'} this month</span></a>`); }
+  else tiles.push(`<a href="#/seeds"><span class="dl">Seven Seeds</span><span class="dv">💬</span><span class="dn">How are you feeling? Name it here.</span></a>`);
+  el.innerHTML=`<div class="dash">${tiles.join('')}</div>`;
+}
 let walkLoading=null;
-function loadWalk(){ return walkLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='walk/walk.js?v=2'; sc.onload=ok; sc.onerror=()=>{ walkLoading=null; bad(new Error('Daily Walk did not load. Please try again.')); }; document.head.appendChild(sc); }); }
+function loadWalk(){ return walkLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='walk/walk.js?v=3'; sc.onload=ok; sc.onerror=()=>{ walkLoading=null; bad(new Error('Daily Walk did not load. Please try again.')); }; document.head.appendChild(sc); }); }
 let seedsLoading=null;
-function loadSeeds(){ return seedsLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='seeds/seeds.js?v=5'; sc.onload=ok; sc.onerror=()=>{ seedsLoading=null; bad(new Error('The Seven Seeds did not load. Please try again.')); }; document.head.appendChild(sc); }); }
+function loadSeeds(){ return seedsLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='seeds/seeds.js?v=6'; sc.onload=ok; sc.onerror=()=>{ seedsLoading=null; bad(new Error('The Seven Seeds did not load. Please try again.')); }; document.head.appendChild(sc); }); }
 async function myApplication(){ if(S.preview||!S.user) return S.demoApp||null; const { data } = await S.sb.from('member_applications').select('*').eq('user_id',S.user.id).maybeSingle(); return data; }
 function memberCard(){
   const until=partnerUntil();
@@ -1855,6 +1914,7 @@ const LEGAL_PAGES = {
       <li><strong>Fellowship:</strong> what you post and when you tap “Prayed for this.” If you hide your name on a prayer request, other members do not see it. The admin can.</li>
       <li><strong>Backups:</strong> if you tap “Back up now,” we save your highlights, bookmarks, notes, and plan check-offs to your account.</li>
       <li><strong>Membership applications:</strong> what you write when you apply. Only the ministry's admins can read it.</li>
+      <li><strong>Moon Garden Fast:</strong> your birth sign, fast plans, water log, and check-ins are saved to your account. Only you can see them.</li>
       <li><strong>Daily Walk:</strong> your checklist, prayers, and journal notes are saved to your account. Only you can read them. We never share them.</li>
       <li><strong>The Seven Seeds journal:</strong> stays on your device. If you tap "Back up," it is saved to your account, and only you can read it.</li>
       <li><strong>Email updates:</strong> only if you say yes. You can stop them on your Account page.</li></ul>
@@ -1889,6 +1949,7 @@ async function route(keepScroll){
   const parts=(location.hash||'#/home').slice(2).split('/');
   if(parts[0]!=='fun' && window.FUN) window.FUN.stop();
   if(parts[0]!=='walk' && window.WALK) window.WALK.stop();
+  if(parts[0]!=='tools' && window.MOON) window.MOON.stop();
   if(parts[0]!=='walk' && parts[0]!=='bible'){ try{ sessionStorage.removeItem('sg.fromWalk'); }catch(e){} }
   const n = i => parts[i]===undefined||parts[i]==='' ? undefined : +parts[i];
   try{
@@ -1915,8 +1976,10 @@ async function route(keepScroll){
     else if(parts[0]==='membership') await viewMembership();
     else if(parts[0]==='partner') viewPartner(parts[1]);
     else if(parts[0]==='shop') viewShop();
-    else if(parts[0]==='seeds'){ renderNav('home'); $app.innerHTML=header()+'<div class="empty">Opening The Seven Seeds…</div>'; await loadSeeds(); await window.SEEDS.route(parts); }
-    else if(parts[0]==='walk'){ renderNav('home'); $app.innerHTML=header()+'<div class="empty">Opening your Daily Walk…</div>'; await loadWalk(); await window.WALK.route(parts); }
+    else if(parts[0]==='tools' && parts[1]==='moon'){ renderNav('tools'); $app.innerHTML=header()+'<div class="empty">Opening Moon Garden…</div>'; await loadMoon(); await window.MOON.route(parts); }
+    else if(parts[0]==='tools') viewTools();
+    else if(parts[0]==='seeds'){ renderNav('tools'); $app.innerHTML=header()+'<div class="empty">Opening The Seven Seeds…</div>'; await loadSeeds(); await window.SEEDS.route(parts); }
+    else if(parts[0]==='walk'){ renderNav('tools'); $app.innerHTML=header()+'<div class="empty">Opening your Daily Walk…</div>'; await loadWalk(); await window.WALK.route(parts); }
     else if(parts[0]==='reset') viewReset();
     else await viewHome();
     if(keepScroll===true) window.scrollTo(0,y);

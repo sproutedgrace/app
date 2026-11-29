@@ -155,6 +155,7 @@ html.night .wk-step.done{background:linear-gradient(180deg,#1F2A20,var(--paper))
 `;
 let styled=false;
 function style(){ if(styled) return; styled=true; const s=document.createElement('style'); s.textContent=css; document.head.appendChild(s); }
+const cedarLock = (why) => `<div class="card" style="text-align:center;border:1px dashed var(--gold)"><p style="margin:0 0 4px"><b>🔒 For Cedars</b></p><p class="note" style="margin:0 0 10px">${why}</p><a class="btn small" href="#/partner">Become a Cedar</a></div>`;
 const checkBtn = (on, key, label) => `<button class="wk-check ${on?'on':''}" data-done="${key}" aria-pressed="${!!on}"><i>${on?'✓':''}</i>${on?'Done':label}</button>`;
 const ta = (id, label, val, ph='') => `<label for="${id}">${label}</label><textarea id="${id}" data-f="${id.slice(2)}" maxlength="2000" style="min-height:80px" placeholder="${esc(ph)}">${esc(val||'')}</textarea>`;
 
@@ -162,9 +163,10 @@ function gardenCard(big, g){
   return `<a class="card gd-card" href="#/walk/garden" style="${big?'border:2px solid var(--gold)':''}"><span style="flex:none">${flower(g?.scores||{god:6,people:5,body:7,heart:5,work:6,money:4,rest:8,serve:5},big?72:52)}</span><span><b style="font-family:var(--serif);font-size:${big?22:19}px;display:block">${big?'Sunday: walk your garden':'The Weekly Garden'}</b><span class="note">${g?.done?'Done this week. 🌻 Tap to look again.':big?'A 10-minute check-in on each part of your life. Pick one small step for the week.':'Your weekly check-in. Best on Sundays.'}</span></span></a>`;
 }
 async function viewDay(date){
-  renderNav('home');
+  renderNav('tools');
   const td=dkey(new Date()); date = date || td;
   if(!signedIn()){ $app.innerHTML=header()+hero('Daily Walk','Read, pray, be still, and write. About an hour a day with God.')+joinGate('Free account needed','Make a free account so your Daily Walk is saved to you.')+footer(); return; }
+  if(!partner() && date < addDays(td,-1)){ $app.innerHTML=header()+`<div class="reader-head"><button class="back" onclick="location.hash='#/walk'">‹ Today</button></div>`+hero('Daily Walk',esc(nice(date)))+cedarLock('Seedlings can look at today and yesterday. Cedars can look back at every day they walked.')+footer(); return; }
   $app.innerHTML=header()+'<div class="empty">Opening your Daily Walk…</div>';
   const [d, rows, nts] = await Promise.all([load(date), history(), sermonNotes()]);
   const p = planFor(date), streak = streakOf(rows.map(r=>r.day===date?{day:date,data:d}:r));
@@ -187,7 +189,7 @@ async function viewDay(date){
   <div class="wk-hero"><h1>Daily Walk</h1><p class="meta">${esc(nice(date))}${date===td?' · today':''}</p>
     <div class="wk-top"><span class="wk-streak">🌱 <b>${streak}</b> ${streak===1?'day':'days'} in a row</span><span class="wk-dots" aria-label="${doneCount(d)} of 5 done">${STEPS.map(k=>`<i class="${d[k]?'on':''}"></i>`).join('')}</span></div>
     <p class="note" style="margin-top:8px">${doneCount(d)===5?'You walked the whole day with God. 🌿':'Take it one step at a time. Every step counts.'} <span id="wkSaved" class="meta"></span></p></div>
-  <div class="wk-nav"><button class="btn quiet small" id="wkPrev">‹ ${esc(parse(addDays(date,-1)).toLocaleDateString(undefined,{weekday:'short'}))}</button>${date!==td?'<button class="btn outline small" id="wkToday">Today</button>':''}<button class="btn quiet small" id="wkNext" ${date>=td?'disabled':''}>${esc(parse(addDays(date,1)).toLocaleDateString(undefined,{weekday:'short'}))} ›</button></div>
+  <div class="wk-nav"><button class="btn quiet small" id="wkPrev" ${!partner()&&date<=addDays(td,-1)?'disabled title="Cedars can look back further"':''}>‹ ${esc(parse(addDays(date,-1)).toLocaleDateString(undefined,{weekday:'short'}))}</button>${date!==td?'<button class="btn outline small" id="wkToday">Today</button>':''}<button class="btn quiet small" id="wkNext" ${date>=td?'disabled':''}>${esc(parse(addDays(date,1)).toLocaleDateString(undefined,{weekday:'short'}))} ›</button></div>
   ${p.live||p.sunday||p.before?live:''}
   ${parse(date).getDay()===0?gardenCard(true, d.garden):''}
   <div class="wk-sec">Morning</div>
@@ -199,7 +201,7 @@ async function viewDay(date){
     ${checkBtn(d.prayed,'prayed','I prayed')}</div>
   <div class="wk-step ${d.meditated?'done':''}"><h2><span class="wk-num">3</span>Be still<span class="wk-min">${mins} min</span></h2><p class="note">Sit quietly. Breathe slowly. Think on the line that stood out to you. When your mind wanders, gently come back.</p>
     <div class="wk-timer"><div class="wk-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="wkArc" cx="50" cy="50" r="45" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="${282.7*(1-timer.left/timer.total)}"/></svg><span id="wkT">${tfmt(timer.left)}</span></div>
-      <div class="chips" style="justify-content:center">${[5,10,15,20].map(m=>`<button class="chip ${m===mins?'on':''}" data-min="${m}">${m} min</button>`).join('')}</div>
+      <div class="chips" style="justify-content:center">${[5,10,15,20].map(m=>`<button class="chip ${m===mins?'on':''}" data-min="${m}">${m!==15&&!partner()?'🔒 ':''}${m} min</button>`).join('')}</div>
       <div class="row" style="justify-content:center;margin-top:0"><button class="btn" id="wkGo">${timer.run?'Pause':timer.left<timer.total?'Keep going':'Start'}</button><button class="btn quiet small" id="wkReset">Reset</button></div>
       <p class="note">A soft chime starts and ends your time. Keep this screen open.</p></div>
     ${checkBtn(d.meditated,'meditated','I was still with God')}</div>
@@ -213,6 +215,7 @@ async function viewDay(date){
     <div class="card dash" style="margin:12px 0 0;box-shadow:none"><p class="tagline" style="font-size:18px;margin:0">"Father, thank You for today. I give You what I carried. Give me rest tonight, and new strength in the morning."</p><p class="note" style="margin-top:6px">Pray this, or use your own words.</p></div>
     ${checkBtn(d.evening,'evening','I read, gave thanks, and prayed for rest')}</div>
   ${parse(date).getDay()===0?'':gardenCard(false)}
+  <a class="card gd-card" href="#/walk/lines"><span style="font-size:30px;flex:none" aria-hidden="true">📖</span><span><b style="font-family:var(--serif);font-size:19px;display:block">My one lines ${partner()?'':'<span class="note">🔒 Cedar</span>'}</b><span class="note">Every line that stood out to you, in one place.</span></span></a>
   <div class="card"><h2 style="font-size:20px">A gentle reminder</h2><p class="note">Add a daily reminder to your phone's calendar. It will nudge you at the time you pick.</p>
     <div class="row"><input id="wkTime" type="time" value="${esc(store('sg.walk.time')||'06:30')}" style="width:auto"><button class="btn outline small" id="wkICS">Add to my calendar</button></div></div>
   ${footer()}`;
@@ -226,7 +229,7 @@ async function viewDay(date){
   if(q('wkToday')) q('wkToday').onclick=()=>location.hash='#/walk';
   // timer
   const draw=()=>{ const t=q('wkT'), a=q('wkArc'); if(t) t.textContent=tfmt(timer.left); if(a) a.style.strokeDashoffset=282.7*(1-timer.left/timer.total); };
-  $app.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{ if(timer.run) return; timer.total=timer.left=+b.dataset.min*60; viewDay(date); });
+  $app.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{ if(timer.run) return; if(+b.dataset.min!==15 && !partner()) return toast('More timer lengths are for Cedars. 🌲'); timer.total=timer.left=+b.dataset.min*60; viewDay(date); });
   q('wkGo').onclick=async()=>{
     if(timer.run){ timer.run=false; clearInterval(timer.h); q('wkGo').textContent='Keep going'; try{ timer.lock?.release(); }catch(e){} return; }
     if(timer.left===timer.total) chime(1);
@@ -258,8 +261,9 @@ function flower(sc, size=220){
   return `<svg viewBox="-4 -4 108 108" width="${size}" height="${size}" role="img" aria-label="Your garden flower"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-dasharray="2 2"/>${petals}<circle cx="50" cy="50" r="7" fill="var(--gold)" stroke="#fff" stroke-width="1.2"/>${size>80?ticks:''}</svg>`;
 }
 async function viewGarden(wk){
-  renderNav('home');
+  renderNav('tools');
   const td=dkey(new Date()); wk = sundayOf(wk || td);
+  if(signedIn() && !partner() && wk!==sundayOf(td)){ $app.innerHTML=header()+`<div class="reader-head"><button class="back" onclick="location.hash='#/walk/garden'">‹ This week</button></div>`+hero('The Weekly Garden','Week ending '+esc(nice(wk)))+cedarLock('Cedars can look back at every week’s garden.')+footer(); return; }
   if(!signedIn()){ $app.innerHTML=header()+hero('The Weekly Garden','Once a week, look at each part of your life like a garden bed.')+joinGate('Free account needed','Make a free account so your garden is saved to you.')+footer(); return; }
   $app.innerHTML=header()+'<div class="empty">Opening your garden…</div>';
   const prev=addDays(wk,-7);
@@ -272,7 +276,8 @@ async function viewGarden(wk){
   $app.innerHTML = header()+`<div class="reader-head"><button class="back" onclick="location.hash='#/walk'">‹ Daily Walk</button></div>
   <div class="wk-hero"><h1>The Weekly Garden</h1><p class="meta">Week ending ${esc(nice(wk))}</p>
     <p style="margin-top:8px">Your life is like a garden with many beds. Once a week, walk through it with God. What is growing? What needs water? About 10 minutes. <span id="wkSaved" class="meta"></span></p></div>
-  ${lg?.step?`<div class="card" style="border-left:4px solid var(--gold)"><p class="meta" style="margin:0">LAST WEEK YOU PLANNED</p><p style="margin:4px 0"><b>${esc(bedName(lg.bed))}:</b> ${esc(lg.step)}</p>
+  ${lg?.step&&!partner()?cedarLock('Next week, Cedars get asked how last week’s small step went.').replace('<div class="card"','<div class="card" style="text-align:center;border:1px dashed var(--gold);padding:12px"'):''}
+  ${lg?.step&&partner()?`<div class="card" style="border-left:4px solid var(--gold)"><p class="meta" style="margin:0">LAST WEEK YOU PLANNED</p><p style="margin:4px 0"><b>${esc(bedName(lg.bed))}:</b> ${esc(lg.step)}</p>
     <button class="wk-check ${lg.did?'on':''}" id="gdDid"><i>${lg.did?'✓':''}</i>${lg.did?'I did it!':'I did it'}</button><p class="note" style="margin-top:6px">${lg.did?'Well done. Small steps make big gardens. 🌱':'No shame if not. Every week is a fresh start.'}</p></div>`:''}
   <div class="wk-step"><h2><span class="wk-num">1</span>Walk the garden</h2><p class="note">Slide each one. 1 means dry. 10 means full bloom. Be honest. God already knows, and He is kind.</p>
     <div style="display:flex;justify-content:center;margin:6px 0" id="gdFlower">${flower(g.scores)}</div>
@@ -284,7 +289,8 @@ async function viewGarden(wk){
     <label for="gdstep">My one small step</label><input id="gdstep" maxlength="200" value="${esc(g.step||'')}" placeholder="Call my mom on Wednesday">
     <div class="card dash" style="margin:12px 0 0;box-shadow:none"><p class="tagline" style="font-size:18px;margin:0">"Lord, You are the gardener. Help me grow where You planted me this week."</p></div>
     <button class="wk-check ${g.done?'on':''}" id="gdDone"><i>${g.done?'✓':''}</i>${g.done?'Garden checked':'I walked my garden'}</button></div>
-  ${past.length?`<div class="wk-sec">Past weeks</div><div class="gd-past">${past.map(r=>`<a href="#/walk/garden/${r.day}" class="gd-mini">${flower(r.data.garden.scores,72)}<span>${esc(parse(r.day).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</span></a>`).join('')}</div>`:''}
+  ${past.length&&!partner()?`<div class="wk-sec">Past weeks</div>`+cedarLock('See your flowers from past weeks side by side.'):''}
+  ${past.length&&partner()?`<div class="wk-sec">Past weeks</div><div class="gd-past">${past.map(r=>`<a href="#/walk/garden/${r.day}" class="gd-mini">${flower(r.data.garden.scores,72)}<span>${esc(parse(r.day).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</span></a>`).join('')}</div>`:''}
   ${footer()}`;
   const q=id=>document.getElementById(id);
   const put=()=>{ const r={...rec, garden:g}; save(wk,r); };
@@ -308,5 +314,24 @@ async function homeCard(el){
   el.innerHTML = `<span style="width:52px;height:52px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--lime));color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px" aria-hidden="true">☀</span>
     <span><b style="font-family:var(--serif);font-size:21px;display:block">Daily Walk</b><span class="note">${esc(line)}</span>${dots}</span>`;
 }
-window.WALK = { route: async parts => { style(); clearInterval(timer.h); timer.run=false; if(parts[1]==='garden') return viewGarden(parts[2]||null); return viewDay(parts[1]==='d' ? parts[2] : null); }, homeCard: async el => { style(); return homeCard(el); }, stop: ()=>{ clearInterval(timer.h); timer.run=false; } };
+async function viewLines(){
+  renderNav('tools');
+  if(!signedIn()){ location.hash='#/walk'; return; }
+  const top = header()+`<div class="reader-head"><button class="back" onclick="location.hash='#/walk'">‹ Daily Walk</button></div>`+hero('My one lines','Every line that stood out to you on your Daily Walk.');
+  if(!partner()){ $app.innerHTML=top+cedarLock('Cedars get all their one lines gathered here, like a little book of what God has shown them.')+footer(); return; }
+  $app.innerHTML=top+'<div class="empty">Gathering your lines…</div>';
+  const rows=(await history()).filter(r=>(r.data?.line||'').trim());
+  $app.innerHTML=top+(rows.length?`<div class="card">${rows.map(r=>{ const p=planFor(r.day); return `<div style="padding:12px 0;border-top:1px solid var(--line)"><p class="tagline" style="font-size:19px;margin:0">“${esc(r.data.line)}”</p><p class="meta" style="margin:4px 0 0"><a href="#/walk/d/${r.day}">${esc(nice(r.day))}</a>${p.refs?.length?' · '+esc(p.label):''}</p></div>`; }).join('').replace('border-top:1px solid var(--line)','')}</div>`
+    : '<div class="card"><p>No lines yet. On your Daily Walk, write the one line that stood out to you, and it will show up here.</p></div>')+footer();
+}
+// Quick numbers for the Home dashboard
+async function stats(){
+  if(!signedIn()) return null;
+  const rows=await history(), td=dkey(new Date());
+  const byDay=Object.fromEntries(rows.map(r=>[r.day,r.data]));
+  const week=[6,5,4,3,2,1,0].map(i=>{ const k=addDays(td,-i); return {day:k, n:doneCount(byDay[k]||{})}; });
+  const wk=sundayOf(td), g=byDay[wk]?.garden;
+  return {streak:streakOf(rows), week, today:doneCount(byDay[td]||{}), garden:g?.scores?g:null, lines:rows.filter(r=>(r.data?.line||'').trim()).length};
+}
+window.WALK = { stats, flower, route: async parts => { style(); clearInterval(timer.h); timer.run=false; if(parts[1]==='garden') return viewGarden(parts[2]||null); if(parts[1]==='lines') return viewLines(); return viewDay(parts[1]==='d' ? parts[2] : null); }, homeCard: async el => { style(); return homeCard(el); }, stop: ()=>{ clearInterval(timer.h); timer.run=false; } };
 })();

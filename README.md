@@ -157,3 +157,14 @@ A daily devotional checklist at `#/walk`, with a card at the top of Home.
 - **Setup:** run `supabase-update-partners.sql` once. Make a monthly $7 Stripe Payment Link and paste it in CONFIG `PARTNER_STRIPE_URL`. In Stripe, set "After payment" to `https://app.sproutedgrace.net/#/partner/thanks`.
 - **When someone pays:** Admin → Members → find them → check **Monthly Partner**. When they cancel, uncheck it. **+30 / +90 days** gives time-limited Partner access (gifts, Bitcoin payments).
 - **Shop items** live in CONFIG `SHOP`. Add a Stripe link to an item's `url` to turn on its Buy button.
+
+## Tools tab and dashboard (Nov 29, 2026)
+- **Bottom tabs:** Home · Bible · Tools · Library · Fellowship. Account is the round profile button at the top right (it shows SEEDLING / CEDAR / ADMIN).
+- **Tools** (`#/tools`): Daily Walk, The Seven Seeds, Moon Garden Fast. Each card lists what's free and what's for Cedars.
+- **Moon Garden Fast** (`moon/moon.js`, `#/tools/moon`): 72-hour water fast timed to your birth moon. Saved in the `tool_state` table.
+  - Free: fast, garden, timer, birth moon dial + next window, water tracker, check-ins, meditation link, calendar reminders.
+  - Cedar: 7-day no-meat prep, The Seven Seeds during the fast, six windows ahead, 2-hour water reminders, water log per fast day.
+- **Daily Walk** Cedar extras: 5/10/20-minute timer, days before yesterday, past Weekly Gardens, last week's follow-up, "My one lines" (`#/walk/lines`).
+- **The Seven Seeds** free: feelings picker, Name it, and the message inside each seed (from the `seeds_preview()` function). Cedar/buyers: everything.
+- **Dashboard** on Home (above the Verse of the Day): Daily Walk streak + last 7 days, birth moon countdown or fast hour + water, this week's garden flower, Seven Seeds check-ins.
+- **Setup:** run `supabase-update-partners.sql` (safe to run again; it now also adds `tool_state` and `seeds_preview()`).
