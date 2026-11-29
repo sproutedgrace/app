@@ -36,7 +36,7 @@
      If SUPABASE_URL still says YOUR-PROJECT, the app runs in PREVIEW MODE.
    STRIPE_DONATE_URL: your Stripe payment link for gifts.
    BTC_ADDRESS: your Bitcoin address for gifts.
-   PARTNER_ON: turn on the "Partner" access label in the Library (off = false). */
+   PARTNER_ON: turn on the "Cedar" access label in the Library (off = false). */
 const CONFIG = {
   SUPABASE_URL: 'https://rvjfbyfxyqxwfzmaksra.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_RVm4zFPM8hymgogwuKOk6w_6jZPQw1F',
@@ -46,7 +46,7 @@ const CONFIG = {
   TIKTOK_HANDLE: '@sproutedgraceministry',
   LIVE_DEFAULT: 'Live every Sabbath (Saturday) at 11 AM Central, unless posted otherwise.',
   LIVE_DAY: 6, LIVE_HOUR: 11, LIVE_MINUTES: 90,   // Saturday, 11 AM Central, about 90 minutes
-  PARTNER_ON: true,                     // turns on Covenant Members (the 'partner' access level)
+  PARTNER_ON: true,                     // turns on Cedars (the 'partner' access level)
   STATEMENT_URL: 'https://sproutedgrace.net',   // where people read the Statement of Faith
   // The Member Covenant people agree to when they apply. Edit freely.
   COVENANT: [
@@ -58,6 +58,18 @@ const CONFIG = {
   SEEDS_STRIPE_URL: 'https://buy.stripe.com/9B6eVdgptdQqfdo1Ih38409',                 // Stripe payment link for The Seven Seeds
   SEEDS_PRICE: '$27',
   CARDS_URL: 'https://talk.mindonesbusiness.com/',   // card games on the sister site (shown in the Fun Room)
+  // Cedars: $7 a month. Make a monthly Stripe Payment Link and paste it here.
+  PARTNER_STRIPE_URL: 'https://buy.stripe.com/fZu3cv6OTdQq0iu0Ed3840b',
+  PARTNER_PRICE: '$7',
+  // The Shop. Add a Stripe link to turn on the Buy button. No link = an "Ask about it" email button.
+  SHOP: [
+    { id:'seeds', name:'The Seven Seeds', price:'$27', url:'SEEDS', art:'seeds',
+      line:'A field guide to the seven hard feelings. Every feeling is a seed with a message inside.',
+      includes:['The ebook','A one-page grab sheet','The Seven Seeds garden in this app','90 days as a Cedar, free'] },
+    { id:'bible', name:'The Family Red Letter Bible', price:'', url:'', art:'bible',
+      line:'A Red Letter Bible for the whole family, with the words of Jesus in red.',
+      includes:[] }
+  ],
   BIO_LIMIT: 160,
   PDFJS: {
     lib:    'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs',
@@ -380,6 +392,14 @@ html.hasdl .app{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 9
 .dlsteps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
 .dlsteps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:17px}
 .dlsteps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.gates{overflow-x:auto;margin-top:12px}.gates table{width:100%;border-collapse:collapse;font-size:15px}
+.gates th{font-family:var(--sans);font-size:14px;padding:8px 4px;text-align:center;color:var(--green-ink);vertical-align:bottom;min-width:62px}
+.gates th span{display:block;font-weight:600;font-size:12px;color:var(--muted)}.gates th:last-child{background:#FFF6DA;border-radius:10px 10px 0 0}
+html.night .gates th:last-child,html.night .gates td:last-child{background:#2C2814}
+.gates td{padding:8px 4px;border-top:1px solid var(--line);text-align:center}.gates td:first-child{text-align:left}.gates td:last-child{background:#FFFBEC}
+.gy{color:var(--green);font-weight:800;font-size:18px}.gn{color:var(--muted)}
+.shop-top{display:flex;gap:14px;align-items:center}.shop-top h2{margin:0}.shop-art{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center}.shop-art svg{width:64px;height:64px}
+.shop-price{font-family:var(--serif);font-size:22px;color:var(--gold-ink);margin:2px 0 0}
 @keyframes dlpop{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media print{.dlapp{display:none}}
 </style>
@@ -404,7 +424,7 @@ const ICONS = {
   lock: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   search: I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')
 };
-const ACCESS_LABEL = {free:'Free', member:'Free account', partner:'Covenant Members'};
+const ACCESS_LABEL = {free:'Free', member:'Seedlings', partner:'Cedars'};
 const KIND_LABEL = {pdf:'Guide', audio:'Audio', video:'Video', soon:'Coming soon'};
 
 /* ============ BIBLE BOOKS ============ */
@@ -443,7 +463,7 @@ const PREVIEW = {
     {id:'guide-1',title:'How to Read the Bible',subtitle:'Easy first steps for new readers.',status:'live',sort:6,kind:'pdf',tier:'free',row_id:4},
     {id:'soon-1',title:'Parables of Jesus',subtitle:'A study of the stories Jesus told.',status:'live',sort:7,kind:'soon',tier:'free',row_id:5}
   ],
-  rooms:[{id:1,name:'Welcome',sort:1,kind:null},{id:2,name:'Prayer Requests',sort:2,kind:'prayer'},{id:3,name:'Testimonies',sort:3,kind:null},{id:4,name:'Bible Study',sort:4,kind:null},{id:5,name:'General',sort:5,kind:null},{id:6,name:'Covenant Circle',sort:6,kind:'covenant'}],
+  rooms:[{id:1,name:'Welcome',sort:1,kind:null},{id:2,name:'Prayer Requests',sort:2,kind:'prayer'},{id:3,name:'Testimonies',sort:3,kind:null},{id:4,name:'Bible Study',sort:4,kind:null},{id:5,name:'General',sort:5,kind:null},{id:6,name:'The Upper Room',sort:6,kind:'covenant'}],
   people:{a:{id:'a',username:'Evergreen',display_name:'Evergreen',is_admin:true,bio:'Rooted in His words. Glad you are here.'},
           b:{id:'b',username:'hope_grows',display_name:'Ruth',bio:'Learning to pray every day.'}},
   threads:[
@@ -469,6 +489,10 @@ function store(key,val){ try{ if(val===undefined) return JSON.parse(localStorage
 const signedIn = () => S.preview ? S.demoUser : !!S.user;
 const admin = () => S.preview ? S.demoAdmin : S.isAdmin;
 const partner = () => admin() || (!S.preview && S.isPartner) || (S.preview && !!S.demoCov);
+const covenant = () => S.preview ? !!S.demoCovMember : !!S.profile?.is_partner;
+const partnerUntil = () => (!S.preview && S.profile?.premium_until && new Date(S.profile.premium_until) > new Date()) ? new Date(S.profile.premium_until) : null;
+const tierName = () => !signedIn() ? 'Guest' : admin() ? 'Admin' : covenant() ? 'Covenant Member' : partner() ? 'Cedar' : 'Seedling';
+const PARTNER_PERKS = ['The Seven Seeds garden in the app','Cedar lessons in the Library','The Upper Room, a private room in Fellowship','A Cedar badge on your account'];
 const canOpen = tier => tier==='free' || (tier==='member' && signedIn()) || (tier==='partner' && partner());
 const slug = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'item';
 const myName = () => S.profile?.display_name || S.user?.email || 'Friend';
@@ -498,11 +522,11 @@ async function loadPeople(ids){
 
 /* ============ DATA ============ */
 async function loadProfile(){
-  if(S.preview){ S.profile = S.profile || {display_name:'Preview Friend', username:'preview'}; return; }
+  if(S.preview){ S.profile = S.profile || {display_name:'Preview Seedling', username:'preview'}; return; }
   if(!S.user){ S.profile=null; S.isAdmin=false; S.isPartner=false; return; }
   const { data } = await S.sb.rpc('my_profile');
   S.profile = (Array.isArray(data)?data[0]:data) || {};
-  S.isAdmin = !!S.profile.is_admin; S.isPartner = !!S.profile.is_partner;
+  S.isAdmin = !!S.profile.is_admin; S.isPartner = !!(S.profile.is_partner || S.profile.partner_monthly || (S.profile.premium_until && new Date(S.profile.premium_until) > new Date()));
   delete S.people[S.user.id];
 }
 async function loadLibrary(){
@@ -599,6 +623,7 @@ async function viewHome(){
   <div class="card gilt votd" id="votd"><div class="ref">Verse of the Day</div><blockquote>…</blockquote></div>
   <div class="card" id="liveCard"><h2>Join us live</h2><p class="note">Loading…</p></div>
   <a class="card gilt" href="#/seeds" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)">${SEED_ICON}<span><b style="font-family:var(--serif);font-size:21px;display:block">The Seven Seeds</b><span class="note">Every hard feeling is a seed with a message inside. Learn to hear it.</span></span></a>
+  <a class="card" href="#/shop" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)"><span style="width:52px;height:52px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--gold),#E9C46A);display:flex;align-items:center;justify-content:center;font-size:26px" aria-hidden="true">🛍️</span><span><b style="font-family:var(--serif);font-size:21px;display:block">Shop</b><span class="note">${signedIn()&&!partner()?'The Seven Seeds, the Family Red Letter Bible, and becoming a Cedar.':'The Seven Seeds and the Family Red Letter Bible.'}</span></span></a>
   <div class="card"><h2>Welcome, friend</h2>
     <p>We are glad you are here. Sprouted Grace is a place to read God's Word, learn, and pray together. Jesus (Yahushua) is at the center of all we do.</p>
     <p>A sprout can break through concrete. Life keeps growing, even in hard places. So can faith.</p>
@@ -1088,9 +1113,9 @@ async function viewItem(id){
   <div class="reader-head"><button class="back" onclick="location.hash='#/library'">‹ Library</button><span class="counter">${esc(KIND_LABEL[v.kind]||'')}</span></div>
   <h1 class="reader-title">${esc(v.title)}</h1>${v.subtitle?`<p class="note" style="font-size:16px">${esc(v.subtitle)}</p>`:''}<p style="margin:8px 0"><span class="pill">${esc(ACCESS_LABEL[v.tier||'free'])}</span></p>${inner}${footer()}`;
   if(!canOpen(v.tier||'free')){
-    const msg = v.tier==='partner' ? 'This lesson is for Covenant Members of Sprouted Grace.' : 'Make a free account to open this. It costs nothing.';
+    const msg = v.tier==='partner' ? 'This lesson is for Cedars of Sprouted Grace.' : 'Make a free account to open this. It costs nothing.';
     $app.innerHTML = frame(`<div class="card" style="text-align:center;margin-top:12px"><div class="locked">${padlock()}<p>${esc(msg)}</p>
-      ${v.tier==='partner'?`<a class="btn outline" href="#/membership">About Covenant Membership</a>`:`<a class="btn" href="#/account" onclick="authTab='up'">Make a Free Account</a>`}</div></div>`); return;
+      ${v.tier==='partner'?`<a class="btn" href="#/partner">Become a Cedar</a>`:`<a class="btn" href="#/account" onclick="authTab='up'">Make a Free Account</a>`}</div></div>`); return;
   }
   if(S.preview){ $app.innerHTML = frame(`<div class="card dash" style="margin-top:12px"><p>Preview: this ${esc((KIND_LABEL[v.kind]||'lesson').toLowerCase())} opens here on the live app.</p></div>`); return; }
   $app.innerHTML = frame('<div class="empty">Opening…</div>');
@@ -1112,8 +1137,8 @@ async function viewItem(id){
 }
 
 /* ============ ADMIN: LIBRARY ============ */
-function adminTabs(which){ return `<div class="reader-head"><button class="back" onclick="location.hash='#/account'">‹ Account</button></div><div class="tabs" role="tablist" style="margin-bottom:16px"><button class="${which==='lib'?'on':''}" onclick="location.hash='#/admin'">Library</button><button class="${which==='members'?'on':''}" onclick="location.hash='#/admin/members'">Members</button><button class="${which==='apps'?'on':''}" onclick="location.hash='#/admin/applications'">Applications</button><button class="${which==='seeds'?'on':''}" onclick="location.hash='#/admin/seeds'">Seeds codes</button></div>`; }
-const tierOptions = sel => ['free','member',...(CONFIG.PARTNER_ON||sel==='partner'?['partner']:[])].map(t=>`<option value="${t}" ${sel===t?'selected':''}>${t==='free'?'Free (no account needed)':t==='member'?'Free account (sign up)':'Covenant Members only'}</option>`).join('');
+function adminTabs(which){ return `<div class="reader-head"><button class="back" onclick="location.hash='#/account'">‹ Account</button></div><div class="tabs" role="tablist" style="margin-bottom:16px"><button class="${which==='lib'?'on':''}" onclick="location.hash='#/admin'">Library</button><button class="${which==='members'?'on':''}" onclick="location.hash='#/admin/members'">Members</button><button class="${which==='apps'?'on':''}" onclick="location.hash='#/admin/applications'">Applications</button><button class="${which==='seeds'?'on':''}" onclick="location.hash='#/admin/seeds'">Seven Seeds codes</button></div>`; }
+const tierOptions = sel => ['free','member',...(CONFIG.PARTNER_ON||sel==='partner'?['partner']:[])].map(t=>`<option value="${t}" ${sel===t?'selected':''}>${t==='free'?'Free (no account needed)':t==='member'?'Seedlings (free account)':'Cedars only'}</option>`).join('');
 const rowOptions = sel => S.rows.map(r=>`<option value="${r.id}" ${+sel===r.id?'selected':''}>${esc(r.name)}</option>`).join('');
 async function uploadCover(file){
   if(file.size > 5*1024*1024) throw new Error('Cover images must be under 5 MB.');
@@ -1255,8 +1280,9 @@ async function viewMembers(){
   let rows=[];
   if(S.preview){
     const d=n=>new Date(Date.now()-n*864e5).toISOString();
-    rows=[{id:'1',email:'ruth@example.com',display_name:'Ruth',username:'hope_grows',role:'Covenant',joined:d(1),email_confirmed:true,opted_in:true,list_added_at:null,seeds:true},
-          {id:'2',email:'sam@example.com',display_name:'Sam',username:'sam_reads',role:'Member',joined:d(3),email_confirmed:true,opted_in:false,list_added_at:d(2)},
+    rows=[{id:'1',email:'ruth@example.com',display_name:'Ruth',username:'hope_grows',role:'Covenant',covenant:true,joined:d(1),email_confirmed:true,opted_in:true,list_added_at:null,seeds:true},
+          {id:'4',email:'joy@example.com',display_name:'Joy',username:'joy7',role:'Cedar',joined:d(2),email_confirmed:true,opted_in:true,list_added_at:null,seeds:true,partner_until:new Date(Date.now()+80*864e5).toISOString()},
+          {id:'2',email:'sam@example.com',display_name:'Sam',username:'sam_reads',role:'Seedling',joined:d(3),email_confirmed:true,opted_in:false,list_added_at:d(2)},
           {id:'3',email:'grace@example.com',display_name:'Grace',username:null,role:'Admin',joined:d(5),email_confirmed:true,opted_in:true,list_added_at:null}];
   } else {
     const { data, error } = await S.sb.rpc('admin_members');
@@ -1264,30 +1290,32 @@ async function viewMembers(){
     rows=data||[];
   }
   const shown = rows.filter(r =>
-    (memFilter.who==='all' || (memFilter.who==='admin' ? r.role==='Admin' : memFilter.who==='partner' ? r.role==='Covenant' : r.role==='Member')) &&
+    (memFilter.who==='all' || (memFilter.who==='admin' ? r.role==='Admin' : memFilter.who==='partner' ? (r.role==='Cedar'||r.role==='Covenant') : memFilter.who==='covenant' ? r.role==='Covenant' : (r.role==='Seedling'||r.role==='Seed'||r.role==='Friend'||r.role==='Member'))) &&
     (memFilter.show==='all' || (memFilter.show==='optin' ? r.opted_in : !r.list_added_at)));
   const count = f => rows.filter(f).length;
   const sel = (k,v,l) => `<option value="${v}" ${memFilter[k]===v?'selected':''}>${l}</option>`;
   $app.innerHTML = header()+adminTabs('members')+hero('Members','Everyone who has made an account.')+`
   <div class="card"><div class="stats">
-    <div><b>${rows.length}</b><span class="meta">Members</span></div>
+    <div><b>${rows.length}</b><span class="meta">Accounts</span></div><div><b>${count(r=>r.role==='Cedar'||r.role==='Covenant')}</b><span class="meta">Cedars</span></div>
     <div><b>${count(r=>r.opted_in)}</b><span class="meta">Want emails</span></div>
     <div><b>${count(r=>!r.list_added_at)}</b><span class="meta">Not on list</span></div></div></div>
   <div class="card">
-    <label for="fWho" style="margin-top:0">Who</label><select id="fWho">${sel('who','all','Everyone')}${sel('who','member','Members')}${CONFIG.PARTNER_ON?sel('who','partner','Covenant Members'):''}${sel('who','admin','Admins')}</select>
+    <label for="fWho" style="margin-top:0">Who</label><select id="fWho">${sel('who','all','Everyone')}${sel('who','member','Seedlings (free)')}${CONFIG.PARTNER_ON?sel('who','partner','Cedars')+sel('who','covenant','Covenant Members'):''}${sel('who','admin','Admins')}</select>
     <label for="fShow">Show</label><select id="fShow">${sel('show','all','All of them')}${sel('show','new','Not on my list yet')}${sel('show','optin','Only people who want emails')}</select>
     <div class="row"><button class="btn" id="mCopy">Copy ${shown.length} emails</button><button class="btn outline" id="mCsv">Download list (CSV)</button><button class="btn outline" id="mMark">Mark ${shown.length} as on my list</button></div>
     <p class="note" style="margin-top:10px">The list has name, username, email, role, join date, and email choice. It works with most email tools.</p>
   </div>
   <div class="card">${shown.length ? shown.map(r=>`<div class="adm-item"><div style="min-width:0">
       <b>${esc(r.display_name||'—')}${r.username?` <span class="meta">@${esc(r.username)}</span>`:''}</b><span class="meta" style="display:block;word-break:break-all">${esc(r.email)}</span>
-      <span class="meta" style="display:block">${esc(r.role)} · joined ${when(r.joined)}${r.opted_in?' · wants emails':''}${r.email_confirmed?'':' · email not confirmed'}</span></div>
+      <span class="meta" style="display:block">${esc(r.role==='Covenant'?'Covenant Member':r.role==='Member'?'Seedling':r.role)}${r.monthly?' · monthly':''}${r.partner_until&&new Date(r.partner_until)>new Date()?` · Cedar until ${new Date(r.partner_until).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`:''} · joined ${when(r.joined)}${r.opted_in?' · wants emails':''}${r.email_confirmed?'':' · email not confirmed'}</span></div>
       <div class="btns" style="flex-direction:column;align-items:flex-end">
         <label class="optin" style="margin:0;font-size:14px"><input type="checkbox" data-added="${esc(r.id)}" ${r.list_added_at?'checked':''}> On list</label>
         ${r.id===S.user?.id ? '<span class="meta">You</span>' : r.role==='Admin'
           ? `<button class="btn quiet small" data-admin="${esc(r.id)}" data-on="0" data-name="${esc(r.display_name||r.email)}">Remove admin</button>`
           : `<button class="btn outline small" data-admin="${esc(r.id)}" data-on="1" data-name="${esc(r.display_name||r.email)}">Make admin</button>`}
-        ${CONFIG.PARTNER_ON && r.role!=='Admin' ? `<button class="btn quiet small" data-partner="${esc(r.id)}" data-on="${r.role==='Covenant'?0:1}">${r.role==='Covenant'?'Remove Covenant Member':'Make Covenant Member'}</button>`:''}
+        ${CONFIG.PARTNER_ON && r.role!=='Admin' ? `<label class="optin" style="margin:0;font-size:14px"><input type="checkbox" data-monthly="${esc(r.id)}" ${r.monthly?'checked':''}> Monthly Cedar</label>
+          <div class="btns"><button class="btn outline small" data-days="${esc(r.id)}" data-n="30">+30 days</button><button class="btn outline small" data-days="${esc(r.id)}" data-n="90">+90 days</button>${r.partner_until?`<button class="btn quiet small" data-days="${esc(r.id)}" data-n="0">Clear days</button>`:''}</div>
+          <button class="btn quiet small" data-partner="${esc(r.id)}" data-on="${r.role==='Covenant'?0:1}">${r.role==='Covenant'?'Remove Covenant Member':'Make Covenant Member'}</button>`:''}
         <label class="optin" style="margin:0;font-size:14px"><input type="checkbox" data-seeds="${esc(r.id)}" ${r.seeds?'checked':''}> Seven Seeds</label></div></div>`).join('')
     : '<div class="empty">No one matches.</div>'}</div>${footer()}`;
   document.getElementById('fWho').onchange=e=>{memFilter.who=e.target.value;viewMembers();};
@@ -1295,7 +1323,7 @@ async function viewMembers(){
   document.getElementById('mCopy').onclick=()=>{ const list=shown.map(r=>r.email).join(', '); if(!list) return toast('No emails to copy.'); copyText(list, `Copied ${shown.length} emails.`); };
   document.getElementById('mCsv').onclick=()=>{
     const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const lines=[['Name','Username','Email','Role','Joined','Wants emails','On my list'].map(q).join(',')]
+    const lines=[['Name','Username','Email','Level','Joined','Wants emails','On my list'].map(q).join(',')]
       .concat(shown.map(r=>[r.display_name,r.username,r.email,r.role,(r.joined||'').slice(0,10),r.opted_in?'yes':'no',r.list_added_at?'yes':'no'].map(q).join(',')));
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
     a.download=`sprouted-grace-members-${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
@@ -1313,6 +1341,11 @@ async function viewMembers(){
   });
   $app.querySelectorAll('[data-seeds]').forEach(c=>c.onchange=async()=>{ if(S.preview) return toast('Preview mode: not saved.');
     const { error } = await S.sb.rpc('admin_set_seeds',{p_id:c.dataset.seeds,p_on:c.checked}); toast(error?error.message:(c.checked?'Seven Seeds unlocked for them.':'Seven Seeds removed.')); });
+  $app.querySelectorAll('[data-monthly]').forEach(c=>c.onchange=async()=>{ if(S.preview) return toast('Preview mode: not saved.');
+    const { error } = await S.sb.rpc('admin_set_monthly',{p_id:c.dataset.monthly,p_on:c.checked}); toast(error?error.message:(c.checked?'Monthly Cedar turned on.':'Monthly Cedar turned off.')); viewMembers(); });
+  $app.querySelectorAll('[data-days]').forEach(b=>b.onclick=async()=>{ if(S.preview) return toast('Preview mode: not saved.');
+    const n=+b.dataset.n; const { data, error } = await S.sb.rpc('admin_add_partner_days',{p_id:b.dataset.days,p_days:n});
+    if(error) return toast(error.message); toast(n?`Cedar until ${new Date(data).toLocaleDateString()}.`:'Cedar days cleared.'); viewMembers(); });
   $app.querySelectorAll('[data-partner]').forEach(b=>b.onclick=async()=>{
     if(S.preview) return toast('Preview mode: not saved.');
     const { error } = await S.sb.rpc('admin_set_partner',{p_id:b.dataset.partner,p_on:b.dataset.on==='1'}); if(error) return toast(error.message); toast('Saved.'); viewMembers();
@@ -1355,7 +1388,7 @@ async function viewFellowship(newRoom){
   if(roomSel && !S.rooms.some(r=>r.id===roomSel)) roomSel=null;
   if(roomSel && covRoom(roomSel) && !partner()){
     $app.innerHTML=header()+top+`<div class="chips"><button class="chip" data-c="">All rooms</button>${S.rooms.map(r=>`<button class="chip ${roomSel===r.id?'on':''}" data-c="${r.id}">${r.kind==='covenant'?'🔒 ':''}${esc(r.name)}</button>`).join('')}</div>
-      <div class="card" style="text-align:center"><div class="locked">${padlock()}<h2>Covenant Circle</h2><p>A quiet room for Covenant Members of Sprouted Grace to share and pray together.</p><a class="btn" href="#/membership">About Covenant Membership</a></div></div>${footer()}`;
+      <div class="card" style="text-align:center"><div class="locked">${padlock()}<h2>The Upper Room</h2><p>A quiet room for Cedars of Sprouted Grace to share and pray together.</p><a class="btn" href="#/partner">Become a Cedar</a></div></div>${footer()}`;
     $app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{roomSel=b.dataset.c?+b.dataset.c:null;viewFellowship();}); return;
   }
   let threads=[];
@@ -1541,23 +1574,91 @@ function bindPrefs(){
   const n=document.getElementById('nightBtn'); if(n) n.onclick=()=>{ const s=bstate(); s.night=!s.night; bsave(s); applyLook(); viewAccount(); };
 }
 const SEED_ICON = `<span style="width:52px;height:52px;flex:none;border-radius:14px;background:#FFF8E1;border:1px solid #EBD9A2;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg viewBox="0 0 32 32" width="34" height="34"><path d="M16 27V14" stroke="#17733A" stroke-width="2.4" stroke-linecap="round"/><path d="M16 16C9 16 6 11 6 6c6 0 10 3 10 10z" fill="#239E46"/><path d="M16 13c0-6 4-9 10-9 0 6-4 9-10 9z" fill="#65D916"/><ellipse cx="16" cy="28" rx="10" ry="2.5" fill="#B08A5A"/></svg></span>`;
-const hasSeeds = () => admin() || (!S.preview && !!S.profile?.has_seeds) || (S.preview && !!S.demoSeeds);
+const hasSeeds = () => admin() || partner() || (!S.preview && !!S.profile?.has_seeds) || (S.preview && !!S.demoSeeds);
 let walkLoading=null;
 function loadWalk(){ return walkLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='walk/walk.js?v=2'; sc.onload=ok; sc.onerror=()=>{ walkLoading=null; bad(new Error('Daily Walk did not load. Please try again.')); }; document.head.appendChild(sc); }); }
 let seedsLoading=null;
-function loadSeeds(){ return seedsLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='seeds/seeds.js?v=2'; sc.onload=ok; sc.onerror=()=>{ seedsLoading=null; bad(new Error('The Seven Seeds did not load. Please try again.')); }; document.head.appendChild(sc); }); }
+function loadSeeds(){ return seedsLoading ||= new Promise((ok,bad)=>{ const sc=document.createElement('script'); sc.src='seeds/seeds.js?v=5'; sc.onload=ok; sc.onerror=()=>{ seedsLoading=null; bad(new Error('The Seven Seeds did not load. Please try again.')); }; document.head.appendChild(sc); }); }
 async function myApplication(){ if(S.preview||!S.user) return S.demoApp||null; const { data } = await S.sb.from('member_applications').select('*').eq('user_id',S.user.id).maybeSingle(); return data; }
 function memberCard(){
-  if(partner()) return `<div class="card gilt"><h2>Covenant Member</h2><p>Thank you for being part of Sprouted Grace. You can open every Covenant lesson in the Library and the Covenant Circle in Fellowship.</p></div>`;
-  return `<div class="card"><h2>Covenant Membership</h2><p>Want to be part of the church family? Learn what it means and apply.</p><div class="row"><a class="btn outline" href="#/membership">Learn more</a></div></div>`;
+  const until=partnerUntil();
+  if(admin()) return '';
+  if(partner()) return `<div class="card gilt"><h2>${covenant()?'Covenant Member':'Cedar'} 🌱</h2><p>Thank you for standing with Sprouted Grace. You can open everything in the app.</p>
+    ${!covenant()&&until&&!S.profile?.partner_monthly?`<p class="note">Your Cedar time runs until <b>${until.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}</b>.${CONFIG.PARTNER_STRIPE_URL?' <a href="#/partner">Keep it going</a>.':''}</p>`:''}
+    <div class="row"><a class="btn outline small" href="#/partner">What Cedars get</a></div></div>`;
+  return `<div class="card"><h2>You're a Seedling at Sprouted Grace</h2><p>Want to do more? Cedars keep the ministry growing for ${esc(CONFIG.PARTNER_PRICE)} a month and get the whole app.</p><div class="row"><a class="btn" href="#/partner">Become a Cedar</a><a class="btn outline" href="#/membership">Covenant Membership</a></div></div>`;
+}
+function partnerLink(){
+  if(!CONFIG.PARTNER_STRIPE_URL) return '';
+  const u=new URL(CONFIG.PARTNER_STRIPE_URL);
+  if(S.user?.id) u.searchParams.set('client_reference_id', S.user.id);
+  if(S.user?.email) u.searchParams.set('prefilled_email', S.user.email);
+  return u.toString();
+}
+function gatesTable(){
+  const Y='<span class="gy" aria-label="yes">✓</span>', N='<span class="gn" aria-label="no">–</span>';
+  const rows=[
+    ['Read the Bible, Red Letters, and word study',Y,Y,Y],
+    ['Watch Saturday LIVE and read free lessons',Y,Y,Y],
+    ['Play the Fun Room on one phone',Y,Y,Y],
+    ['Daily Walk and the Weekly Garden',N,Y,Y],
+    ['Pray and post in Fellowship',N,Y,Y],
+    ['Save your Bible notes to your account',N,Y,Y],
+    ['Play the Fun Room online with friends',N,Y,Y],
+    ['The Seven Seeds garden',N,N,Y],
+    ['Cedar lessons in the Library',N,N,Y],
+    ['The Upper Room (private room)',N,N,Y]];
+  return `<div class="gates"><table><thead><tr><th></th><th>Guest<span>No account</span></th><th>Seedling<span>Free</span></th><th>Cedar<span>${esc(CONFIG.PARTNER_PRICE)}/mo</span></th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function viewPartner(sub){
+  renderNav('account');
+  if(sub==='thanks'){
+    $app.innerHTML=header()+hero('Thank you! 🌱','Your gift helps the ministry grow.')+`<div class="card gilt"><h2>Welcome, Cedar</h2>
+      <p>We got your payment. We'll turn on your Cedar perks soon, usually within a day. You'll see "Cedar" on your Account page when it's ready.</p>
+      <p class="note">Used a different email than your app account? Email us at <a href="mailto:${esc(CONFIG.ADMIN_EMAIL)}">${esc(CONFIG.ADMIN_EMAIL)}</a> so we can match it up.</p>
+      <div class="row"><a class="btn" href="#/home">Back to Home</a></div></div>${footer()}`; return;
+  }
+  const link=partnerLink();
+  let cta;
+  if(partner()) cta=`<div class="card gilt"><h2>You're a ${covenant()?'Covenant Member':admin()?'admin':'Cedar'}</h2><p>Everything is open to you. Thank you! 🌱</p></div>`;
+  else if(!signedIn()) cta=`<div class="card"><h2>Step 1: make a free account</h2><p>Then come back here to become a Cedar. It takes a minute.</p><div class="row"><a class="btn" href="#/account" onclick="authTab='up'">Make a Free Account</a><a class="btn outline" href="#/account" onclick="authTab='in'">Sign In</a></div></div>`;
+  else if(link) cta=`<div class="card" style="text-align:center"><a class="btn wide" href="${esc(link)}" target="_blank" rel="noopener">Become a Cedar · ${esc(CONFIG.PARTNER_PRICE)} a month</a><p class="note" style="margin-top:10px">Safe checkout with Stripe. Stop any time. Please use the same email as your app account: <b>${esc(S.user?.email||'')}</b></p></div>`;
+  else cta=`<div class="card"><p>Cedar sign-up opens very soon. Want in now? Email <a href="mailto:${esc(CONFIG.ADMIN_EMAIL)}?subject=Cedar">${esc(CONFIG.ADMIN_EMAIL)}</a>.</p></div>`;
+  $app.innerHTML=header()+`<div class="reader-head"><button class="back" onclick="history.length>1?history.back():location.hash='#/account'">‹ Back</button></div>`+hero('Become a Cedar','“The righteous shall grow like a cedar in Lebanon.” Psalm 92:12')+`
+    <div class="card"><h2>Three ways in</h2><p><b>Guests</b> can read, watch, and learn for free. <b>Seedlings</b> make a free account and can pray, post, and save. <b>Cedars</b> give ${esc(CONFIG.PARTNER_PRICE)} a month to keep the ministry going, and get everything.</p>${gatesTable()}</div>
+    ${cta}
+    <div class="card"><h2>Other ways to be a Cedar</h2><ul class="ticks">
+      <li><b>Buy The Seven Seeds.</b> You get 90 days as a Cedar, free. <a href="#/shop">See the Shop</a></li>
+      <li><b>Become a Covenant Member.</b> If you call Sprouted Grace your church home, you're a Cedar for free, always. Nobody has to pay to belong. <a href="#/membership">Learn more</a></li>
+      <li><b>Money is tight?</b> Email us. We'll make room for you.</li></ul></div>
+    <p class="note" style="text-align:center">Gifts go to the ministry and are not refunded. You can stop any time in your Stripe receipt email.</p>${footer()}`;
+}
+function viewShop(){
+  renderNav('home');
+  const BIBLE_ART=`<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="4" fill="#7A1F1F"/><rect x="16" y="6" width="36" height="52" rx="3" fill="#9B2C2C"/><rect x="12" y="6" width="5" height="52" rx="2" fill="#5E1717"/><path d="M34 18v22M27 25h14" stroke="#D4A017" stroke-width="3" stroke-linecap="round"/><path d="M44 58v-8l3 3 3-3v8" fill="#239E46"/></svg>`;
+  const item = it => {
+    const url = it.url==='SEEDS' ? CONFIG.SEEDS_STRIPE_URL : it.url;
+    const art = it.art==='seeds' ? SEED_ICON : BIBLE_ART;
+    return `<div class="card shop-item"><div class="shop-top"><span class="shop-art">${art}</span><div><h2>${esc(it.name)}</h2>${it.price?`<p class="shop-price">${esc(it.price)}</p>`:''}</div></div>
+      <p>${esc(it.line)}</p>${it.includes?.length?`<ul class="ticks">${it.includes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      <div class="row">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Buy${it.price?' · '+esc(it.price):''}</a>`:`<a class="btn outline" href="mailto:${esc(CONFIG.ADMIN_EMAIL)}?subject=${encodeURIComponent(it.name)}">Ask about it</a>`}
+      ${it.id==='seeds'?`<a class="btn quiet" href="#/seeds">Have a code?</a>`:''}</div></div>`;
+  };
+  $app.innerHTML=header()+hero('Shop','Good things that help the ministry grow.')+`
+    ${CONFIG.SHOP.map(item).join('')}
+    <div class="card gilt shop-item"><div class="shop-top"><span class="shop-art" style="font-size:44px">🌱</span><div><h2>Cedar</h2><p class="shop-price">${esc(CONFIG.PARTNER_PRICE)} a month</p></div></div>
+      <p>Give monthly to keep the ministry growing, and open the whole app.</p><ul class="ticks">${PARTNER_PERKS.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="row"><a class="btn" href="#/partner">Become a Cedar</a></div></div>
+    <p class="note" style="text-align:center">Every sale supports Sprouted Grace Ministry. All sales are final.</p>${footer()}`;
 }
 async function viewMembership(){
   renderNav('account');
   const app = signedIn() ? await myApplication() : null;
   const steps = `<ol class="steps"><li><b>Read our Statement of Faith.</b> It is short. <a href="${esc(CONFIG.STATEMENT_URL)}" target="_blank" rel="noopener">Read it here</a>.</li><li><b>Read the Member Covenant</b> below.</li><li><b>Apply.</b> Tell us a little about you.</li><li><b>We reach out.</b> Someone from the ministry will welcome you, usually within a week.</li></ol>`;
-  const covenant = `<div class="card gilt"><h2>The Member Covenant</h2><ul class="ticks">${CONFIG.COVENANT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  const covHTML = `<div class="card gilt"><h2>The Member Covenant</h2><ul class="ticks">${CONFIG.COVENANT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   let form='';
-  if(partner()) form=`<div class="card"><h2>You're a Covenant Member</h2><p>Welcome to the family. 🌱</p></div>`;
+  if(covenant()||admin()) form=`<div class="card"><h2>You're a Covenant Member</h2><p>Welcome to the family. 🌱</p></div>`;
   else if(!signedIn()) form=joinGate('Make a free account first','Then come back here to apply.');
   else if(app && app.status==='pending') form=`<div class="card"><h2>Application received</h2><p>Thank you, ${esc(app.full_name)}. We will reach out soon.</p><p class="meta">Sent ${longDate(app.created_at)}</p></div>`;
   else form=`<div class="card"><h2>Apply</h2>${app&&app.status==='declined'?`<p class="note">Your last application was not approved yet.${app.note?` Note: ${esc(app.note)}`:''} You may apply again.</p>`:''}
@@ -1571,9 +1672,9 @@ async function viewMembership(){
     <div class="row"><button class="btn" id="mGo">Send my application</button></div></div>`;
   $app.innerHTML=header()+`<div class="reader-head"><button class="back" onclick="history.length>1?history.back():location.hash='#/account'">‹ Back</button></div>`+hero('Covenant Membership','Become part of the Sprouted Grace church family.')+`
     <div class="card"><h2>What it means</h2><p>Anyone can read, learn, and pray with us for free. Covenant Members are people who choose to call Sprouted Grace their church home.</p>
-    <p><b>Members get:</b></p><ul class="ticks"><li>Covenant lessons in the Library</li><li>The Covenant Circle, a members-only room in Fellowship</li><li>A real welcome, and a church family to grow with</li></ul>
+    <p><b>Covenant Members get:</b></p><ul class="ticks"><li>Everything Cedars get, free, always</li><li>The Upper Room, a private room in Fellowship</li><li>A real welcome, and a church family to grow with</li></ul>
     <p class="note">Membership is free. There is no cost to join, and you can step away at any time.</p></div>
-    <div class="card"><h2>How to join</h2>${steps}</div>${covenant}${form}${footer()}`;
+    <div class="card"><h2>How to join</h2>${steps}</div>${covHTML}${form}${footer()}`;
   const go=document.getElementById('mGo'); if(go) go.onclick=async()=>{
     const v=id=>document.getElementById(id).value.trim(), ck=id=>document.getElementById(id).checked;
     if(!v('mName')||!v('mWhy')) return toast('Please add your name and why you want to join.');
@@ -1598,7 +1699,7 @@ async function viewApplications(){
     ${r.found_us?`<p><b>Found us:</b> ${esc(r.found_us)}</p>`:''}<p><b>Why:</b> ${esc(r.why)}</p>
     ${r.status==='pending'?`<label for="an${r.id}">Note to them (optional)</label><input id="an${r.id}" maxlength="500" placeholder="Welcome! / A question for you…">
     <div class="row"><button class="btn small" data-ok="${r.id}">Approve</button><button class="btn quiet small" data-no="${r.id}">Not yet</button></div>`:r.note?`<p class="note">Note: ${esc(r.note)}</p>`:''}</div>`;
-  $app.innerHTML=header()+adminTabs('apps')+hero('Applications','People who want to become Covenant Members.')+
+  $app.innerHTML=header()+adminTabs('apps')+hero('Applications','People who want to become Covenant Members. Approving also makes them a Cedar, free.')+
     (pend.length?pend.map(item).join(''):'<p class="empty">No new applications.</p>')+(done.length?`<div class="eyebrow">Reviewed</div>${done.map(item).join('')}`:'')+
     `<p class="note">After you approve someone, it's kind to send them a short welcome email.</p>${footer()}`;
   const review=async(id,ok)=>{ if(S.preview){ S.demoApp.status=ok?'approved':'declined'; return viewApplications(); }
@@ -1679,17 +1780,18 @@ function viewAccount(){
     document.getElementById('aGo').onclick=doAuth;
     return;
   }
-  $app.innerHTML=header()+`<div class="hero" style="display:flex;align-items:center;gap:14px">${avatar(S.profile,56)}<div><h1 style="font-size:26px">${esc(myName())}</h1><p>${admin()?'Admin':partner()?'Covenant Member':'Member'}${S.profile?.username?` · @${esc(S.profile.username)}`:''}</p></div></div>
+  $app.innerHTML=header()+`<div class="hero" style="display:flex;align-items:center;gap:14px">${avatar(S.profile,56)}<div><h1 style="font-size:26px">${esc(myName())}</h1><p>${tierName()}${S.profile?.username?` · @${esc(S.profile.username)}`:''}</p></div></div>
   ${admin()?`<div class="card gilt"><h2>Admin tools</h2><p>You help run Sprouted Grace.</p>
     <div class="row"><a class="btn" href="#/admin">Library manager</a><a class="btn outline" href="#/admin/members">Members</a><a class="btn outline" href="#/admin/applications">Applications</a><a class="btn outline" href="#/admin/seeds">Seven Seeds codes</a><a class="btn outline" href="#/home">Post a live time</a></div>
     <p class="note" style="margin-top:10px">You can remove any Fellowship post that breaks the rules. Open the post and tap “Remove post.”</p></div>`:''}
   ${memberCard()}
+  <a class="card" href="#/shop" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)"><span style="font-size:34px" aria-hidden="true">🛍️</span><span><b style="font-family:var(--serif);font-size:20px;display:block">Shop</b><span class="note">The Seven Seeds, the Family Red Letter Bible, and more.</span></span></a>
   <a class="card" href="#/seeds" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)">${SEED_ICON}<span><b style="font-family:var(--serif);font-size:20px;display:block">The Seven Seeds</b><span class="note">${hasSeeds()?'Open your garden.':'A field guide to seven hard feelings.'}</span></span></a>
   ${profilePanel()}
   ${prefsPanel()}
   ${passwordCard()}
   <div class="card"><h2>Your Bible notes</h2><p>Back up your highlights, bookmarks, notes, and plans to this account.</p><div class="row"><a class="btn outline" href="#/bible/saved">Open Saved</a></div></div>
-  ${S.preview?`<div class="card dash"><h2>Preview controls</h2><p>Try the app as each kind of person.</p><div class="row"><button class="btn outline small" id="demoAdmin">${S.demoAdmin?'Stop being admin':'Be admin'}</button><button class="btn outline small" id="demoCov">${S.demoCov?'Stop being Covenant':'Be Covenant Member'}</button><button class="btn outline small" id="demoSeeds">${S.demoSeeds?'Lock Seven Seeds':'Unlock Seven Seeds'}</button></div></div>`:''}
+  ${S.preview?`<div class="card dash"><h2>Preview controls</h2><p>Try the app as each kind of person.</p><div class="row"><button class="btn outline small" id="demoAdmin">${S.demoAdmin?'Stop being admin':'Be admin'}</button><button class="btn outline small" id="demoCov">${S.demoCov?'Stop being Cedar':'Be Cedar'}</button><button class="btn outline small" id="demoSeeds">${S.demoSeeds?'Lock Seven Seeds':'Unlock Seven Seeds'}</button></div></div>`:''}
   <div class="row"><button class="btn outline" id="out">Sign Out</button></div>${footer()}`;
   bindPrefs(); bindProfile(); bindPassword();
   const da=document.getElementById('demoAdmin'); if(da) da.onclick=()=>{S.demoAdmin=!S.demoAdmin;viewAccount();};
@@ -1738,8 +1840,9 @@ const LEGAL_PAGES = {
     <h2>Fellowship rules</h2><ul><li>Be kind.</li><li>No threats, bullying, or harassment.</li><li>No spam or selling.</li><li>Do not share other people's private information.</li></ul>
     <p>The admin may remove posts that break these rules. Your posts stay yours. You let us show them in the app.</p>
     <h2>Gifts</h2><ul><li>Gifts are given freely to support the ministry.</li><li><strong>Gifts are not refunded.</strong></li><li>Card gifts go through Stripe. Bitcoin gifts cannot be undone.</li></ul>
-    <h2>Covenant Membership</h2><p>Membership is free and by application. We may approve or not approve an application. You can step away at any time by emailing us.</p>
-    <h2>The Seven Seeds</h2><ul><li>The Seven Seeds is a one-time purchase for one person.</li><li><strong>All sales are final. No refunds.</strong></li><li>Unlock codes work once. Please don't share or sell them.</li><li>It is a guide for growth, not counseling or medical care.</li></ul>
+    <h2>Cedars</h2><ul><li>Cedars give a set amount each month through Stripe. You can stop any time from your Stripe receipt email or by emailing us.</li><li>Cedar perks turn on after we see your payment, usually within a day.</li><li><strong>Monthly gifts are not refunded.</strong> When you stop, your perks end at the end of the time you paid for.</li><li>Cedar time that comes with The Seven Seeds lasts 90 days from when you enter your code.</li></ul>
+    <h2>Covenant Membership</h2><p>Membership is free and by application. Covenant Members get Cedar perks at no cost. We may approve or not approve an application. You can step away at any time by emailing us.</p>
+    <h2>The Seven Seeds</h2><ul><li>The Seven Seeds is a one-time purchase for one person. It includes 90 days as a Cedar.</li><li><strong>All sales are final. No refunds.</strong></li><li>Unlock codes work once. Please don't share or sell them.</li><li>It is a guide for growth, not counseling or medical care.</li></ul>
     <h2>Our lessons</h2><p>The lessons, files, and designs in the Library belong to us. They are for your own use. Please do not sell them. The King James Version and the World English Bible are in the public domain.</p>
     <h2>Not professional advice</h2><p>This app shares the Bible and faith teaching. It is not medical, legal, or money advice. If you are in danger, call 911. In the US, you can call or text 988 any time.</p>
     <h2>No promises</h2><p>We work to keep the app running. We cannot promise it will always work or have no mistakes.</p>
@@ -1810,6 +1913,8 @@ async function route(keepScroll){
     else if(parts[0]==='legal') viewLegal(parts[1]);
     else if(parts[0]==='account') viewAccount();
     else if(parts[0]==='membership') await viewMembership();
+    else if(parts[0]==='partner') viewPartner(parts[1]);
+    else if(parts[0]==='shop') viewShop();
     else if(parts[0]==='seeds'){ renderNav('home'); $app.innerHTML=header()+'<div class="empty">Opening The Seven Seeds…</div>'; await loadSeeds(); await window.SEEDS.route(parts); }
     else if(parts[0]==='walk'){ renderNav('home'); $app.innerHTML=header()+'<div class="empty">Opening your Daily Walk…</div>'; await loadWalk(); await window.WALK.route(parts); }
     else if(parts[0]==='reset') viewReset();

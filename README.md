@@ -149,3 +149,11 @@ A daily devotional checklist at `#/walk`, with a card at the top of Home.
 - **The Weekly Garden** (`#/walk/garden`): a Sunday check-in. Slide 8 parts of life from 1 to 10 and watch your flower grow. Look back with God, then pick one bed to water with one small step. Next week it asks "Did you do it?". Saved with your Daily Walk (no new database table). Shows big on Sundays in Daily Walk, small on other days.
 - **Card games:** the Fun Room links to the sister site's card games. Change `CARDS_URL` in CONFIG (empty = hidden).
 - **Library:** "Teachings" is now "Sermon Notes" and the "Coming Soon" row is gone (run `supabase-update-library.sql` once). Admin can now remove any empty row with the Remove button.
+
+## Friends, Partners, and the Shop (Nov 26, 2026)
+- **Three levels:** Guests (no account) · **Seeds** (free account) · **Cedars** ($7 a month, the VIP level). Covenant Members (church home, by application) get Partner perks free. The Seven Seeds gives 90 days as a Partner.
+- **Partner perks:** The Seven Seeds garden, Partner lessons in the Library, The Upper Room (private Fellowship room), Partner badge.
+- **Pages:** `#/partner` (comparison table + sign-up), `#/partner/thanks` (set as the Stripe "after payment" page), `#/shop`.
+- **Setup:** run `supabase-update-partners.sql` once. Make a monthly $7 Stripe Payment Link and paste it in CONFIG `PARTNER_STRIPE_URL`. In Stripe, set "After payment" to `https://app.sproutedgrace.net/#/partner/thanks`.
+- **When someone pays:** Admin → Members → find them → check **Monthly Partner**. When they cancel, uncheck it. **+30 / +90 days** gives time-limited Partner access (gifts, Bitcoin payments).
+- **Shop items** live in CONFIG `SHOP`. Add a Stripe link to an item's `url` to turn on its Buy button.

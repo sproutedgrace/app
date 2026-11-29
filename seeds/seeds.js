@@ -89,8 +89,10 @@ function landing(paid){
       <li>The message inside each feeling, and a red-letter saying of Jesus to go with it</li>
       <li>The thorn it grows when ignored, and the fruit it grows when heard</li>
       <li>A private journal and one simple act for each seed</li>
-      <li>Your own garden that grows as you go, plus a printable grab sheet</li></ul></div>
-    <div class="card"><h2>Get The Seven Seeds</h2><p class="next-live" style="margin:0">${esc(CONFIG.SEEDS_PRICE)}</p><p class="note">One-time purchase. Yours to keep. All sales are final.</p>
+      <li>Your own garden that grows as you go, plus a printable grab sheet</li>
+      <li><b>90 days as a Cedar, free:</b> the whole app opens up</li></ul>
+      <p class="note">Already a Cedar? The Seven Seeds is already open to you.</p></div>
+    <div class="card"><h2>Get The Seven Seeds</h2><p class="next-live" style="margin:0">${esc(CONFIG.SEEDS_PRICE)}</p><p class="note">One-time purchase. Yours to keep, plus 90 days as a Cedar. All sales are final.</p>
       ${CONFIG.SEEDS_STRIPE_URL?`<div class="row"><a class="btn wide" href="${esc(CONFIG.SEEDS_STRIPE_URL)}" target="_blank" rel="noopener">Buy with a card</a></div>`:'<p class="note">Card checkout opens soon.</p>'}
       ${CONFIG.BTC_ADDRESS?`<p class="note" style="margin-top:10px">Paying with Bitcoin? Send ${esc(CONFIG.SEEDS_PRICE)} in BTC to the address on our <a href="#/give">Give</a> page, then email <a href="mailto:${esc(CONFIG.ADMIN_EMAIL)}">${esc(CONFIG.ADMIN_EMAIL)}</a> and we'll send your code.</p>`:''}
       <p class="note" style="margin-top:10px">After you buy, we email you an unlock code within one day.</p></div>
