@@ -1,0 +1,164 @@
+Geneva 1599 verses (KJV numbering) missing from the source text. The app shows a 'Read it in the KJV' note for these.
+Genesis 31:55
+Exodus 8:29
+Exodus 8:30
+Exodus 8:31
+Exodus 8:32
+Exodus 22:31
+Leviticus 6:24
+Leviticus 6:25
+Leviticus 6:26
+Leviticus 6:27
+Leviticus 6:28
+Leviticus 6:29
+Leviticus 6:30
+Numbers 13:33
+Numbers 16:36
+Numbers 16:37
+Numbers 16:38
+Numbers 16:39
+Numbers 16:40
+Numbers 16:41
+Numbers 16:42
+Numbers 16:43
+Numbers 16:44
+Numbers 16:45
+Numbers 16:46
+Numbers 16:47
+Numbers 16:48
+Numbers 16:49
+Numbers 16:50
+Numbers 29:39
+Numbers 30:16
+Deuteronomy 12:32
+Deuteronomy 22:30
+Deuteronomy 29:29
+1 Samuel 24:22
+2 Samuel 1:27
+2 Samuel 18:33
+1 Kings 4:21
+1 Kings 4:22
+1 Kings 4:23
+1 Kings 4:24
+1 Kings 4:25
+1 Kings 4:26
+1 Kings 4:27
+1 Kings 4:28
+1 Kings 4:29
+1 Kings 4:30
+1 Kings 4:31
+1 Kings 4:32
+1 Kings 4:33
+1 Kings 4:34
+2 Kings 11:21
+1 Chronicles 6:67
+1 Chronicles 6:68
+1 Chronicles 6:69
+1 Chronicles 6:70
+1 Chronicles 6:71
+1 Chronicles 6:72
+1 Chronicles 6:73
+1 Chronicles 6:74
+1 Chronicles 6:75
+1 Chronicles 6:76
+1 Chronicles 6:77
+1 Chronicles 6:78
+1 Chronicles 6:79
+1 Chronicles 6:80
+1 Chronicles 6:81
+1 Chronicles 7:1
+2 Chronicles 2:18
+2 Chronicles 14:15
+Nehemiah 4:18
+Nehemiah 4:19
+Nehemiah 4:20
+Nehemiah 4:21
+Nehemiah 4:22
+Nehemiah 4:23
+Nehemiah 7:73
+Nehemiah 9:38
+Esther 2:23
+Job 6:30
+Job 39:28
+Job 39:29
+Job 39:30
+Job 40:1
+Job 40:2
+Job 40:3
+Job 40:4
+Job 40:5
+Job 41:6
+Job 41:7
+Job 41:8
+Job 41:9
+Psalms 13:6
+Psalms 72:20
+Proverbs 8:34
+Ecclesiastes 5:1
+Ecclesiastes 7:28
+Ecclesiastes 7:29
+Song of Solomon 1:1
+Song of Solomon 6:1
+Isaiah 9:21
+Isaiah 52:15
+Isaiah 64:11
+Isaiah 64:12
+Jeremiah 9:26
+Jeremiah 49:39
+Ezekiel 20:45
+Ezekiel 20:46
+Ezekiel 20:47
+Ezekiel 20:48
+Ezekiel 20:49
+Daniel 4:1
+Daniel 4:2
+Daniel 4:3
+Daniel 4:37
+Daniel 5:31
+Hosea 1:10
+Hosea 1:11
+Hosea 11:12
+Hosea 14:9
+Joel 2:28
+Joel 2:29
+Joel 2:30
+Joel 2:31
+Joel 2:32
+Joel 3:6
+Joel 3:7
+Joel 3:8
+Joel 3:9
+Joel 3:10
+Joel 3:11
+Joel 3:12
+Joel 3:13
+Joel 3:14
+Joel 3:15
+Joel 3:16
+Joel 3:17
+Joel 3:18
+Joel 3:19
+Joel 3:20
+Joel 3:21
+Jonah 1:17
+Micah 5:15
+Nahum 1:15
+Haggai 2:23
+Zechariah 1:18
+Zechariah 1:19
+Zechariah 1:20
+Zechariah 1:21
+Zechariah 2:1
+Malachi 4:1
+Malachi 4:2
+Malachi 4:3
+Malachi 4:4
+Malachi 4:5
+Malachi 4:6
+Luke 15:32
+Acts 19:41
+Romans 1:31
+2 Corinthians 13:13
+Galatians 1:22
+Hebrews 13:8
+2 John 1:12
