@@ -631,7 +631,7 @@ const bk = (tr,b) => b>=EXTRA ? BIB.extra : (BIB[tr] ||= {});
 async function getBook(tr, b){
   const box = bk(tr,b);
   if(box[b]) return box[b];
-  const r = await fetch(b>=EXTRA ? `bible/extra/${b+1}.json` : `bible/${tr}/${b+1}.json`);
+  const r = await fetch(b>=EXTRA ? `bible/extra/${b+1}.json` : `bible/${tr}/${b+1}.json${tr==='gnv'?'?v=2':''}`);
   if(!r.ok) throw new Error('This book did not load. Check your connection and try again.');
   return (box[b] = (await r.json()).c);
 }
@@ -813,7 +813,7 @@ async function viewRead(tr, b, c, v){
   const vHTML = (t,i) => { const k=rk(b,c,i+1); const h=st.hl[k]; return `<span class="v ${h?'h'+h:''}" data-v="${i+1}" tabindex="0" role="button" aria-label="Verse ${i+1}. Tap for options."><sup>${i+1}</sup>${redHTML(t)}${st.bm[k]?'<span class="mk" title="Bookmarked">🔖</span>':''}${st.notes[k]?'<span class="mk" title="Has a note">✎</span>':''}${vtips[k]?'<span class="tipdot" title="Context note">🌱</span>':''}</span> `; };
   const G = (st.guide!==false && b>=39 && b<EXTRA) ? await guide() : null;
   const vtips = G ? G.v : {};
-  document.getElementById('chap').innerHTML = `<h2>${esc(refName(b,c))}</h2><div class="tr">${b>=EXTRA?EXTRA_SRC[b]:TRANS[tr]}</div>${b>=EXTRA?'<p class="xnote">This book is not in most Bibles. It is here for study.</p>':''}${G?guideCard(G,b,c,false):''}<div>${verses.map((t,i)=>t?vHTML(t,i):'').join('')}</div>`;
+  document.getElementById('chap').innerHTML = `<h2>${esc(refName(b,c))}</h2><div class="tr">${b>=EXTRA?EXTRA_SRC[b]:TRANS[tr]}</div>${b>=EXTRA?'<p class="xnote">This book is not in most Bibles. It is here for study.</p>':''}${G?guideCard(G,b,c,false):''}<div>${verses.map((t,i)=>t?vHTML(t,i):(tr!=='kjv'&&b<EXTRA?`<span class="vmiss"><sup>${i+1}</sup><span class="note">This verse is missing from our copy of the ${esc(TRANS[tr]||tr)}. <a href="#/bible/read/kjv/${b}/${c}/${i+1}">Read it in the KJV</a></span> </span>`:'')).join('')}</div>`;
   $app.querySelector('.foot')?.remove();
   $app.insertAdjacentHTML('beforeend', `<div class="pager"><button class="btn outline small" id="pv" ${prev?'':'disabled'}>‹ ${prev?esc(refName(...prev)):''}</button><button class="btn small" id="nx" ${next?'':'disabled'}>${next?esc(refName(...next)):''} ›</button></div>
     ${b<EXTRA?`<div class="bgsel"><label for="bgv" class="note" style="margin:0">Read ${esc(refName(b,c))} in another version:</label><select id="bgv"><option value="">Pick one…</option>${BG_VERSIONS.map(([k,l])=>`<option value="${k}">${esc(l)} (${k})</option>`).join('')}</select></div>`:''}
