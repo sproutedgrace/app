@@ -1,0 +1,7 @@
+# Sprouted Grace Ministry app
+# Search engines may read the front page only.
+# Everything else (members' chats, journals, and tools) stays private.
+User-agent: *
+Allow: /$
+Allow: /index.html$
+Disallow: /
